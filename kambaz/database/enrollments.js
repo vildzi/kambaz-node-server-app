@@ -1,13 +1,49 @@
 const enrollments = [
-  { _id: "E1001", user: "U1001", course: "CS4550" },
-  { _id: "E1002", user: "U1001", course: "CS5610" },
-  { _id: "E1003", user: "U1001", course: "CS5800" },
-  { _id: "E1004", user: "U1002", course: "CS4550" },
-  { _id: "E1005", user: "U1002", course: "CS3200" },
-  { _id: "E1006", user: "U1003", course: "CS5610" },
-  { _id: "E1007", user: "U1003", course: "CS5800" },
-  { _id: "E1008", user: "U1004", course: "CS4500" },
-  { _id: "E1009", user: "U1004", course: "CS4550" },
-];
+  {
+    "_id": "1",
+    "user": "123",
+    "course": "RS101"
+  },
+  {
+    "_id": "2",
+    "user": "234",
+    "course": "RS101"
+  },
+  {
+    "_id": "3",
+    "user": "345",
+    "course": "RS101"
+  },
+  {
+    "_id": "4",
+    "user": "456",
+    "course": "RS101"
+  },
+  {
+    "_id": "5",
+    "user": "567",
+    "course": "RS101"
+  },
+  {
+    "_id": "6",
+    "user": "234",
+    "course": "RS102"
+  },
+  {
+    "_id": "7",
+    "user": "789",
+    "course": "RS102"
+  },
+  {
+    "_id": "8",
+    "user": "890",
+    "course": "RS102"
+  },
+  {
+    "_id": "9",
+    "user": "123",
+    "course": "RS102"
+  }
+]
 
 export default enrollments;
