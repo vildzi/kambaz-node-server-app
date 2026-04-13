@@ -3,35 +3,34 @@ import ModulesDao from "./dao.js";
 export default function ModulesRoutes(app, db) {
   const dao = ModulesDao(db);
 
-  const findModulesForCourse = (req, res) => {
+  const findModulesForCourse = async (req, res) => {
     const { courseId } = req.params;
-    res.json(dao.findModulesForCourse(courseId));
+    const modules = await dao.findModulesForCourse(courseId);
+    res.json(modules);
   };
 
-  const createModuleForCourse = (req, res) => {
+  const createModuleForCourse = async (req, res) => {
     const { courseId } = req.params;
-    const moduleData = { ...req.body, course: courseId };
-    const newModule = dao.createModule(moduleData);
+    const module = { ...req.body };
+    const newModule = await dao.createModule(courseId, module);
     res.json(newModule);
   };
 
-  const deleteModule = (req, res) => {
-    const { moduleId } = req.params;
-    res.json(dao.deleteModule(moduleId));
+  const deleteModule = async (req, res) => {
+    const { courseId, moduleId } = req.params;
+    const status = await dao.deleteModule(courseId, moduleId);
+    res.json(status);
   };
 
-  const updateModule = (req, res) => {
-    const { moduleId } = req.params;
-    const updatedModule = dao.updateModule(moduleId, req.body);
-    if (!updatedModule) {
-      res.status(404).json({ message: `Unable to update module ${moduleId}` });
-      return;
-    }
-    res.json(updatedModule);
+  const updateModule = async (req, res) => {
+    const { courseId, moduleId } = req.params;
+    const moduleUpdates = req.body;
+    const status = await dao.updateModule(courseId, moduleId, moduleUpdates);
+    res.json(status);
   };
 
   app.get("/api/courses/:courseId/modules", findModulesForCourse);
   app.post("/api/courses/:courseId/modules", createModuleForCourse);
-  app.delete("/api/modules/:moduleId", deleteModule);
-  app.put("/api/modules/:moduleId", updateModule);
+  app.delete("/api/courses/:courseId/modules/:moduleId", deleteModule);
+  app.put("/api/courses/:courseId/modules/:moduleId", updateModule);
 }

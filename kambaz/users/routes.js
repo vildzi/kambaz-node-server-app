@@ -3,14 +3,14 @@ import UsersDao from "./dao.js";
 export default function UserRoutes(app, db) {
   const dao = UsersDao(db);
 
-  const createUser = (req, res) => {
-    const newUser = dao.createUser(req.body);
+  const createUser = async (req, res) => {
+    const newUser = await dao.createUser(req.body);
     res.json(newUser);
   };
 
-  const deleteUser = (req, res) => {
+  const deleteUser = async (req, res) => {
     const { userId } = req.params;
-    const status = dao.deleteUser(userId);
+    const status = await dao.deleteUser(userId);
     const currentUser = req.session.currentUser;
     if (currentUser && currentUser._id === userId) {
       req.session.destroy();
@@ -18,27 +18,25 @@ export default function UserRoutes(app, db) {
     res.json(status);
   };
 
-  const findAllUsers = (req, res) => {
-    const { username, password } = req.query;
-
-    if (username && password) {
-      const user = dao.findUserByCredentials(username, password);
-      res.json(user);
+  const findAllUsers = async (req, res) => {
+    const { role, name } = req.query;
+    if (role) {
+      const users = await dao.findUsersByRole(role);
+      res.json(users);
       return;
     }
-
-    if (username) {
-      const user = dao.findUserByUsername(username);
-      res.json(user);
+    if (name) {
+      const users = await dao.findUsersByPartialName(name);
+      res.json(users);
       return;
     }
-
-    res.json(dao.findAllUsers());
+    const users = await dao.findAllUsers();
+    res.json(users);
   };
 
-  const findUserById = (req, res) => {
+  const findUserById = async (req, res) => {
     const { userId } = req.params;
-    const user = dao.findUserById(userId);
+    const user = await dao.findUserById(userId);
     if (!user) {
       res.sendStatus(404);
       return;
@@ -46,35 +44,32 @@ export default function UserRoutes(app, db) {
     res.json(user);
   };
 
-  const updateUser = (req, res) => {
+  const updateUser = async (req, res) => {
     const { userId } = req.params;
-    const updatedUser = dao.updateUser(userId, req.body);
-    if (!updatedUser) {
-      res.status(404).json({ message: `Unable to update user with ID ${userId}` });
-      return;
-    }
-
+    const userUpdates = req.body;
+    await dao.updateUser(userId, userUpdates);
     const currentUser = req.session.currentUser;
     if (currentUser && currentUser._id === userId) {
-      req.session.currentUser = updatedUser;
+      req.session.currentUser = { ...currentUser, ...userUpdates };
     }
+    const updatedUser = await dao.findUserById(userId);
     res.json(updatedUser);
   };
 
-  const signup = (req, res) => {
-    const existingUser = dao.findUserByUsername(req.body.username);
-    if (existingUser) {
+  const signup = async (req, res) => {
+    const user = await dao.findUserByUsername(req.body.username);
+    if (user) {
       res.status(400).json({ message: "Username already taken" });
       return;
     }
-    const currentUser = dao.createUser(req.body);
+    const currentUser = await dao.createUser(req.body);
     req.session.currentUser = currentUser;
     res.json(currentUser);
   };
 
-  const signin = (req, res) => {
+  const signin = async (req, res) => {
     const { username, password } = req.body;
-    const currentUser = dao.findUserByCredentials(username, password);
+    const currentUser = await dao.findUserByCredentials(username, password);
     if (!currentUser) {
       res.status(401).json({ message: "Unable to login. Try again later." });
       return;

@@ -1,40 +1,39 @@
 import { v4 as uuidv4 } from "uuid";
+import model from "../courses/model.js";
 
 export default function ModulesDao(db) {
-  const findModulesForCourse = (courseId) =>
-    db.modules.filter((moduleItem) => moduleItem.course === courseId);
+  const findModulesForCourse = async (courseId) => {
+    const course = await model.findById(courseId);
+    return course ? course.modules : [];
+  };
 
-  const findModuleById = (moduleId) =>
-    db.modules.find((moduleItem) => moduleItem._id === moduleId);
-
-  const createModule = (moduleData) => {
-    const newModule = {
-      _id: uuidv4(),
-      name: "New Module",
-      description: "",
-      ...moduleData,
-    };
-    db.modules = [...db.modules, newModule];
+  const createModule = async (courseId, module) => {
+    const newModule = { ...module, _id: uuidv4() };
+    await model.updateOne(
+      { _id: courseId },
+      { $push: { modules: newModule } }
+    );
     return newModule;
   };
 
-  const deleteModule = (moduleId) => {
-    db.modules = db.modules.filter((moduleItem) => moduleItem._id !== moduleId);
-    return { deleted: true };
+  const deleteModule = async (courseId, moduleId) => {
+    const status = await model.updateOne(
+      { _id: courseId },
+      { $pull: { modules: { _id: moduleId } } }
+    );
+    return status;
   };
 
-  const updateModule = (moduleId, moduleUpdates) => {
-    const moduleItem = findModuleById(moduleId);
-    if (!moduleItem) {
-      return null;
-    }
-    Object.assign(moduleItem, moduleUpdates, { _id: moduleId });
-    return moduleItem;
+  const updateModule = async (courseId, moduleId, moduleUpdates) => {
+    const course = await model.findById(courseId);
+    const module = course.modules.id(moduleId);
+    Object.assign(module, moduleUpdates);
+    await course.save();
+    return module;
   };
 
   return {
     findModulesForCourse,
-    findModuleById,
     createModule,
     deleteModule,
     updateModule,
