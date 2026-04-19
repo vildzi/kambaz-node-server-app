@@ -11,6 +11,8 @@ import CourseRoutes from "./kambaz/courses/routes.js";
 import ModulesRoutes from "./kambaz/modules/routes.js";
 import AssignmentsRoutes from "./kambaz/assignments/routes.js";
 import EnrollmentsRoutes from "./kambaz/enrollments/routes.js";
+import QuizzesRoutes from "./kambaz/quizzes/routes.js";
+import QuizAttemptsRoutes from "./kambaz/quizzes/attempts/routes.js";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/kambaz";
@@ -52,6 +54,8 @@ CourseRoutes(app, db);
 ModulesRoutes(app, db);
 AssignmentsRoutes(app, db);
 EnrollmentsRoutes(app, db);
+QuizzesRoutes(app);
+QuizAttemptsRoutes(app);
 Lab5(app);
 
 const port = process.env.PORT || 4000;
